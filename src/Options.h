@@ -19,11 +19,24 @@ struct PatchesSettings
     bool DisableWin7Vsync{false};
 };
 
+struct FontLanguageInfo
+{
+    std::string_view Key;
+    std::string_view Label;
+    std::wstring_view FontFile;
+    const ImWchar* (*GetGlyphRanges)(ImFontAtlas&);
+    std::array<LANGID, 2> LangIds{};
+};
+
 struct FontSettings
 {
     void Load(const nlohmann::json& aConfig);
     nlohmann::json Save() const;
     void ResetToDefaults();
+
+    [[nodiscard]] static const std::array<FontLanguageInfo, 8>& GetSupportedLanguages() noexcept;
+    [[nodiscard]] static const FontLanguageInfo* FindLanguage(std::string_view aLanguage) noexcept;
+    [[nodiscard]] static const FontLanguageInfo& ResolveLanguage(std::string_view aLanguage, LANGID aSystemLangId) noexcept;
 
     [[nodiscard]] auto operator<=>(const FontSettings&) const = default;
 

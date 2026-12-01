@@ -22,8 +22,11 @@ protected:
 
 private:
     void UpdateAndDrawSetting(const std::string& acLabel, const std::string& acTooltip, bool& aCurrent, const bool& acSaved);
+    void UpdateAndDrawSetting(
+        const std::string& acLabel, const std::string& acTooltip, std::string& aCurrent, const std::string& acSaved, const std::array<FontLanguageInfo, 8>& acOptions);
 
     PatchesSettings m_patches;
+    FontSettings m_font;
     DeveloperSettings m_developer;
 
     Options& m_options;

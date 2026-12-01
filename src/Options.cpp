@@ -47,6 +47,52 @@ void FontSettings::ResetToDefaults()
     *this = {};
 }
 
+const std::array<FontLanguageInfo, 8>& FontSettings::GetSupportedLanguages() noexcept
+{
+    static constexpr std::array<FontLanguageInfo, 8> s_cLanguages{{
+        {"Default", "System Default", L"NotoSans-Regular.ttf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesDefault(); }},
+        {"ChineseFull", "Chinese (Traditional)", L"NotoSansTC-Regular.otf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesChineseFull(); }, {MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)}},
+        {"ChineseSimplifiedCommon", "Chinese (Simplified)", L"NotoSansSC-Regular.otf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesChineseSimplifiedCommon(); }, {MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)}},
+        {"Japanese", "Japanese", L"NotoSansJP-Regular.otf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesJapanese(); }, {MAKELANGID(LANG_JAPANESE, SUBLANG_DEFAULT)}},
+        {"Korean", "Korean", L"NotoSansKR-Regular.otf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesKorean(); }, {MAKELANGID(LANG_KOREAN, SUBLANG_DEFAULT)}},
+        {"Cyrillic", "Cyrillic", L"NotoSans-Regular.ttf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesCyrillic(); }, {MAKELANGID(LANG_BELARUSIAN, SUBLANG_DEFAULT), MAKELANGID(LANG_RUSSIAN, SUBLANG_DEFAULT)}},
+        {"Thai", "Thai", L"NotoSansThai-Regular.ttf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesThai(); }, {MAKELANGID(LANG_THAI, SUBLANG_DEFAULT)}},
+        {"Vietnamese", "Vietnamese", L"NotoSans-Regular.ttf", [](ImFontAtlas& aAtlas) { return aAtlas.GetGlyphRangesVietnamese(); }, {MAKELANGID(LANG_VIETNAMESE, SUBLANG_DEFAULT)}},
+    }};
+    return s_cLanguages;
+}
+
+const FontLanguageInfo* FontSettings::FindLanguage(std::string_view aLanguage) noexcept
+{
+    for (const auto& language : GetSupportedLanguages())
+    {
+        if (language.Key == aLanguage)
+            return &language;
+    }
+    return nullptr;
+}
+
+const FontLanguageInfo& FontSettings::ResolveLanguage(std::string_view aLanguage, LANGID aSystemLangId) noexcept
+{
+    const auto& languages = GetSupportedLanguages();
+    if (const auto* pLanguage = FindLanguage(aLanguage); pLanguage && pLanguage->Key != "Default")
+        return *pLanguage;
+
+    if (aSystemLangId != 0)
+    {
+        for (const auto& language : languages)
+        {
+            for (const auto langId : language.LangIds)
+            {
+                if (langId == aSystemLangId)
+                    return language;
+            }
+        }
+    }
+
+    return languages[0];
+}
+
 void DeveloperSettings::Load(const nlohmann::json& aConfig)
 {
     RemoveDeadBindings = aConfig.value("remove_dead_bindings", RemoveDeadBindings);
