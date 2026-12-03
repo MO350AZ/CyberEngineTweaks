@@ -144,6 +144,7 @@ bool D3D12::Initialize()
 void D3D12::ReloadFonts()
 {
     std::lock_guard _(m_imguiLock);
+    m_reloadFonts = false;
 
     // TODO - scale also by DPI
     const auto [resx, resy] = m_outSize;
@@ -198,6 +199,49 @@ void D3D12::ReloadFonts()
     static const ImWchar icon_ranges[] = {ICON_MIN_MD, ICON_MAX_MD, 0};
     auto cetIconPath = GetAbsolutePath(L"materialdesignicons.ttf", m_paths.Fonts(), false);
     io.Fonts->AddFontFromFileTTF(UTF16ToUTF8(cetIconPath.native()).c_str(), config.SizePixels, &config, icon_ranges);
+}
+
+void D3D12::RequestFontReload()
+{
+    m_reloadFonts = true;
+}
+
+bool D3D12::FlushCommandQueue()
+{
+    if (!m_pd3d12Device || !m_pCommandQueue)
+        return false;
+
+    Microsoft::WRL::ComPtr<ID3D12Fence> fence;
+    if (FAILED(m_pd3d12Device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence))))
+    {
+        Log::Warn("D3D12::FlushCommandQueue() - Failed to create fence; skipping font reload.");
+        return false;
+    }
+
+    HANDLE event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+    if (!event)
+    {
+        Log::Warn("D3D12::FlushCommandQueue() - Failed to create fence event; skipping font reload.");
+        return false;
+    }
+
+    constexpr DWORD cFlushTimeoutMs = 2000;
+    bool flushed = false;
+    if (SUCCEEDED(m_pCommandQueue->Signal(fence.Get(), 1)) && SUCCEEDED(fence->SetEventOnCompletion(1, event)))
+    {
+        const DWORD waitResult = WaitForSingleObject(event, cFlushTimeoutMs);
+        if (waitResult == WAIT_OBJECT_0)
+            flushed = true;
+        else
+            Log::Warn("D3D12::FlushCommandQueue() - Timed out waiting {} ms for GPU command queue (result: {}); skipping font reload.", cFlushTimeoutMs, waitResult);
+    }
+    else
+    {
+        Log::Warn("D3D12::FlushCommandQueue() - Failed to signal GPU command queue; skipping font reload.");
+    }
+
+    CloseHandle(event);
+    return flushed;
 }
 
 bool D3D12::InitializeImGui(size_t aBuffersCounts)
@@ -299,7 +343,40 @@ void D3D12::Update()
     // swap staging ImGui buffer with render ImGui buffer
     {
         std::lock_guard _(m_imguiLock);
-        ImGui_ImplDX12_NewFrame(m_pCommandQueue.Get());
+        if (m_reloadFonts.exchange(false))
+        {
+            const auto tStart = std::chrono::steady_clock::now();
+            if (FlushCommandQueue())
+            {
+                const auto tAfterFlush = std::chrono::steady_clock::now();
+                for (auto& drawData : m_imguiDrawDataBuffers)
+                {
+                    for (auto i = 0; i < drawData.CmdListsCount; ++i)
+                        IM_DELETE(drawData.CmdLists[i]);
+                    drawData.Clear();
+                }
+                ReloadFonts();
+                const auto tAfterReload = std::chrono::steady_clock::now();
+                ImGui_ImplDX12_NewFrame(m_pCommandQueue.Get());
+                const auto tAfterAtlas = std::chrono::steady_clock::now();
+
+                const auto flushMs = std::chrono::duration<double, std::milli>(tAfterFlush - tStart).count();
+                const auto reloadMs = std::chrono::duration<double, std::milli>(tAfterReload - tAfterFlush).count();
+                const auto atlasMs = std::chrono::duration<double, std::milli>(tAfterAtlas - tAfterReload).count();
+                const auto totalMs = std::chrono::duration<double, std::milli>(tAfterAtlas - tStart).count();
+                Log::Info(
+                    "D3D12::Update() - Font reload completed in {:.2f} ms (flush: {:.2f} ms, fonts: {:.2f} ms, atlas/DX12: {:.2f} ms).",
+                    totalMs, flushMs, reloadMs, atlasMs);
+            }
+            else
+            {
+                ImGui_ImplDX12_NewFrame(m_pCommandQueue.Get());
+            }
+        }
+        else
+        {
+            ImGui_ImplDX12_NewFrame(m_pCommandQueue.Get());
+        }
         if (m_imguiDrawDataBuffers[1].Valid)
         {
             std::swap(m_imguiDrawDataBuffers[0], m_imguiDrawDataBuffers[1]);
