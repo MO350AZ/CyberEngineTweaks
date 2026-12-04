@@ -1,6 +1,6 @@
 # Cyber Engine Tweaks (Arabic RTL Fork)
 
-[![Patreon](https://img.shields.io/badge/Patreon-donate-purple.svg)](https://www.patreon.com/tiltedphoques) [![Discord](https://img.shields.io/discord/717692382849663036.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/Epkq79kd96)
+[![Patreon](https://img.shields.io/badge/Patreon-donate-purple.svg)](https://www.patreon.com/tiltedphoques) [![GPLv3 license](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Discord](https://img.shields.io/discord/717692382849663036.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/Epkq79kd96)
 
 * Bitcoin: bc1q0neujk5e8v8sc3934ajn8z8zav7hl6557fjj54
 * Bitcoin Cash: qps5ze9p8fxmu4rszyxwy3g0ctlmrhvc3uqq0fzsnl
@@ -14,7 +14,7 @@ It also comes with a [Dear ImGui](https://github.com/ocornut/imgui/tree/v1.82) t
 It also adds some patches for quality of life, all of which can be enabled/disabled through the settings menu or config files (requires game restart to apply).
 
 Cyber Engine Tweaks tracks the current release of Cyberpunk 2077 closely.
-The current release of CET is available from the official releases page:
+The official release of CET is available from the upstream releases page:
 [![All Releases](https://img.shields.io/github/downloads/maximegmd/CyberEngineTweaks/total)](https://github.com/maximegmd/CyberEngineTweaks/releases).
 
 ---
@@ -30,15 +30,15 @@ This fork adds native **Arabic (RTL)** text rendering support for Lua mods and C
 - Bundled **Noto Sans Arabic** font support.
 - Hidden ImGui IDs (`##` / `###`) remain fully compatible.
 - Works automatically with Lua mods without requiring changes to the mods themselves.
-- **Language Selector UI (optional branch):** Choose the font/character set directly from `Settings → Font` with safe DX12 live font reloading (no game restart required).
+- **Language Selector UI (optional):** Choose the font/character set directly from `Settings → Font` with safe DX12 live font reloading (no game restart required).
 
-### Fork Branches
+### Fork Releases & Branches
 
-| Branch | Purpose |
-| :----- | :------ |
-| `arabic-rtl-support` | Clean Arabic RTL support branch for upstream PR #1059 (Cyberpunk 2077 2.50). |
-| `feat/arabic-with-language-ui-250` | Arabic RTL + `Settings → Font` language selector & live font reload (Cyberpunk 2077 2.50). |
-| `local-play-231-fixed` | Personal/local build with Arabic RTL + language selector for Cyberpunk 2077 2.31. |
+| Release | Game Version | Branch | Description |
+| :------ | :----------- | :----- | :---------- |
+| [`v1.38.1-arabic-ui-250`](https://github.com/MO350AZ/CyberEngineTweaks/releases/tag/v1.38.1-arabic-ui-250) | Cyberpunk 2077 `2.50` | `feat/arabic-with-language-ui-250` | Arabic RTL + `Settings → Font` language selector & live font reload. |
+| [`v1.38.1-arabic-250`](https://github.com/MO350AZ/CyberEngineTweaks/releases/tag/v1.38.1-arabic-250) | Cyberpunk 2077 `2.50` | `arabic-rtl-support` | Clean Arabic RTL support build matching upstream PR #1059. |
+| [`v1.37.1-arabic-ui-231`](https://github.com/MO350AZ/CyberEngineTweaks/releases/tag/v1.37.1-arabic-ui-231) | Cyberpunk 2077 `2.31` | `arabic-ui-231` | Arabic RTL + `Settings → Font` language selector & live font reload for 2.31. |
 
 ### Credits
 
@@ -84,6 +84,14 @@ You first need to install [RED4ext](https://github.com/WopsS/RED4ext).
 
 ## Contributing
 
-If you wish to contribute to the main repo, try to follow the coding style in the code, otherwise not much to say, don't use code that is not yours unless the license is compatible with the project license.
+If you wish to contribute to the main repo, try to follow the coding style in the code, otherwise not much to say, don't use code that is not yours unless the license is compatible with the GPLv3.
 
 As for the wiki, please ask on discord for write permissions.
+
+## License
+
+Cyber Engine Tweaks is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License v3.0](LICENSE) as published by the Free Software Foundation, with [additional permissions](LICENSE-EXCEPTION) under section 7 that allow it to be combined with Cyberpunk 2077.
+
+Mods that run on Cyber Engine Tweaks are not affected by the GPL: if your mod only uses CET's scripting API and does not copy CET's source code, you can release it under any license you choose. See [LICENSE-EXCEPTION](LICENSE-EXCEPTION) for the exact terms.
+
+Code contributed up to and including commit `213151f` was released under the MIT License; that notice is kept in [LICENSE-MIT](LICENSE-MIT). Third-party components keep their own licenses, listed in [ThirdParty_LICENSES](ThirdParty_LICENSES).
