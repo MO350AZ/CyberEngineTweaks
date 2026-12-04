@@ -1,6 +1,6 @@
-# Cyber Engine Tweaks
+# Cyber Engine Tweaks (Arabic RTL Fork)
 
-[![Patreon](https://img.shields.io/badge/Patreon-donate-purple.svg)](https://www.patreon.com/tiltedphoques) [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://lbesson.mit-license.org/) [![Discord](https://img.shields.io/discord/717692382849663036.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/Epkq79kd96)
+[![Patreon](https://img.shields.io/badge/Patreon-donate-purple.svg)](https://www.patreon.com/tiltedphoques) [![Discord](https://img.shields.io/discord/717692382849663036.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/Epkq79kd96)
 
 * Bitcoin: bc1q0neujk5e8v8sc3934ajn8z8zav7hl6557fjj54
 * Bitcoin Cash: qps5ze9p8fxmu4rszyxwy3g0ctlmrhvc3uqq0fzsnl
@@ -14,34 +14,47 @@ It also comes with a [Dear ImGui](https://github.com/ocornut/imgui/tree/v1.82) t
 It also adds some patches for quality of life, all of which can be enabled/disabled through the settings menu or config files (requires game restart to apply).
 
 Cyber Engine Tweaks tracks the current release of Cyberpunk 2077 closely.
-The current release of CET is available from the releases page: 
+The current release of CET is available from the official releases page:
 [![All Releases](https://img.shields.io/github/downloads/maximegmd/CyberEngineTweaks/total)](https://github.com/maximegmd/CyberEngineTweaks/releases).
+
+---
+
 ## Fork Features
 
-This fork adds native Arabic (RTL) text rendering support for Lua mods using the CET ImGui wrappers.
+This fork adds native **Arabic (RTL)** text rendering support for Lua mods and CET's ImGui overlay, along with an optional **Settings → Font** language selector with live font reloading.
 
 ### Features
 
-- Native Arabic RTL rendering.
-- Automatic bidirectional (BiDi) text processing.
-- Arabic glyph shaping using HarfBuzz.
-- FriBidi integration for correct text direction.
+- Native Arabic right-to-left (RTL) rendering.
+- Automatic bidirectional (BiDi) text processing and Arabic contextual shaping via **FriBidi**.
+- Bundled **Noto Sans Arabic** font support.
 - Hidden ImGui IDs (`##` / `###`) remain fully compatible.
 - Works automatically with Lua mods without requiring changes to the mods themselves.
+- **Language Selector UI (optional branch):** Choose the font/character set directly from `Settings → Font` with safe DX12 live font reloading (no game restart required).
+
+### Fork Branches
+
+| Branch | Purpose |
+| :----- | :------ |
+| `arabic-rtl-support` | Clean Arabic RTL support branch for upstream PR #1059 (Cyberpunk 2077 2.50). |
+| `feat/arabic-with-language-ui-250` | Arabic RTL + `Settings → Font` language selector & live font reload (Cyberpunk 2077 2.50). |
+| `local-play-231-fixed` | Personal/local build with Arabic RTL + language selector for Cyberpunk 2077 2.31. |
 
 ### Credits
 
-- Arabic RTL implementation: Moaz Emad
-- HarfBuzz
-- FriBidi
-- Noto Sans Arabic
+- Arabic RTL & Language UI implementation: [Moaz Emad](https://github.com/MO350AZ)
+- [FriBidi](https://github.com/fribidi/fribidi)
+- [Noto Sans Arabic](https://fonts.google.com/noto/specimen/Noto+Sans+Arabic)
+
+---
+
 ### Current patches
 
-| Patch      | Description     |
+| Patch | Description |
 | :------------- | :------------------------------ |
 | AMD SMT | For AMD CPUs that did not get a performance boost after CDPR's patch |
 | Remove pedestrians and traffic | Removes most of the pedestrians and traffic |
-| Disable Async Compute | Disables async compute, this can give a boost on older GPUs (Nvidia 10xx series for example)|
+| Disable Async Compute | Disables async compute, this can give a boost on older GPUs (Nvidia 10xx series for example) |
 | Disable Temporal Antialiasing | Disables antialiasing, not recommended but you do what you want! |
 | Skip start menu | Skips the menu asking you to press space bar to continue (Breaching...) |
 | Suppress Intro Movies | Disables logos played at the beginning |
@@ -50,7 +63,8 @@ This fork adds native Arabic (RTL) text rendering support for Lua mods using the
 | Disable Windows 7 VSync | Disables VSync on Windows 7 to bypass the 60 FPS limit |
 
 ### Current mod development options
-| Development      | Description     |
+
+| Development | Description |
 | :------------- | :------------------------------ |
 | Draw ImGui Diagnostics Window | Toggles drawing of internal ImGui diagnostics window to show what is going on behind the scenes (good for mod debugging) |
 | Remove Dead Bindings | Removes bindings for mods that were not loaded |
@@ -70,6 +84,6 @@ You first need to install [RED4ext](https://github.com/WopsS/RED4ext).
 
 ## Contributing
 
-If you wish to contribute to the main repo, try to follow the coding style in the code, otherwise not much to say, don't use code that is not yours unless the license is compatible with MIT.
+If you wish to contribute to the main repo, try to follow the coding style in the code, otherwise not much to say, don't use code that is not yours unless the license is compatible with the project license.
 
 As for the wiki, please ask on discord for write permissions.
