@@ -151,8 +151,12 @@ target("cyber_engine_tweaks")
         os.cp("vendor/asiloader/*", "package/bin/x64/")
 
         os.cp("LICENSE", "package/bin/x64/")
-        os.cp("LICENSE-EXCEPTION", "package/bin/x64/")
-        os.cp("LICENSE-MIT", "package/bin/x64/")
+        if os.isfile("LICENSE-EXCEPTION") then
+            os.cp("LICENSE-EXCEPTION", "package/bin/x64/")
+        end
+        if os.isfile("LICENSE-MIT") then
+            os.cp("LICENSE-MIT", "package/bin/x64/")
+        end
         os.cp("ThirdParty_LICENSES", "package/bin/x64/plugins/cyber_engine_tweaks/ThirdParty_LICENSES")
 
         local target_file = target:targetfile()
